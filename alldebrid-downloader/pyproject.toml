@@ -1,0 +1,23 @@
+[project]
+name = "alldebrid-terminal-downloader"
+version = "0.1.0"
+description = "CLI for submitting magnet links to AllDebrid and optionally downloading resolved files."
+requires-python = ">=3.14"
+dependencies = [
+  "python-dotenv>=1.0.0",
+  "requests>=2.31.0",
+  "rich>=13.7.0",
+  "textual>=0.63.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+alldebrid-downloader = "alldebrid_downloader.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
