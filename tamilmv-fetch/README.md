@@ -25,7 +25,7 @@ python -m tamilmvbot.angel --url https://www.1tamilmv.fi --limit 15 --timeout 15
 To search by title and download the highest quality magnet already cached in AllDebrid:
 
 ```bash
-python -m tamilmvbot.download --title "Dhurandhar"
+tamilmv-fetch --title "Dhurandhar"
 ```
 
 The download command tries one magnet per quality tier, highest first, and calls `alldebrid-downloader --download --require-ready`.
@@ -38,13 +38,13 @@ Set `ALLDEBRID_DOWNLOADER_CMD` if the downloader executable is not named `alldeb
 To download the top 5 listing items at the highest cached quality available:
 
 ```bash
-python -m tamilmvbot.download --top 5
+tamilmv-fetch --top 5
 ```
 
 Weekly cron example, running every Sunday at 03:00:
 
 ```cron
-0 3 * * 0 cd /Users/nk/Desktop/repos/tamilmv-fetch && /Users/nk/Desktop/repos/tamilmv-fetch/.venv/bin/python -m tamilmvbot.download --top 5 >> /Users/nk/Downloads/tamilmv-weekly.log 2>&1
+0 3 * * 0 cd /Users/nk/Desktop/repos/tamilmv-fetch && /Users/nk/Desktop/repos/tamilmv-fetch/.venv/bin/tamilmv-fetch --top 5 >> /Users/nk/Downloads/tamilmv-weekly.log 2>&1
 ```
 
 `--url` defaults to the `TAMILMV_URL` environment variable when set, otherwise `https://www.1tamilmv.fi`.

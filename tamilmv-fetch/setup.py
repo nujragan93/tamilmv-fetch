@@ -25,6 +25,11 @@ setup(
     url="https://github.com/SudoR2spr/1tamilmv_v2_Bot",
     packages=find_packages(),
     install_requires=requirements,
+    entry_points={
+        "console_scripts": [
+            "tamilmv-fetch=tamilmvbot.download:main",
+        ],
+    },
     classifiers=[
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.7",

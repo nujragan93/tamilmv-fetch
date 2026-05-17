@@ -32,19 +32,19 @@ Scrape TamilMV magnets as JSON:
 Download the highest cached quality for a title:
 
 ```bash
-.venv/bin/python -m tamilmvbot.download --title "Dhurandhar"
+.venv/bin/tamilmv-fetch --title "Dhurandhar"
 ```
 
 Download only a specific quality:
 
 ```bash
-.venv/bin/python -m tamilmvbot.download --title "Dhurandhar" --quality 1080p
+.venv/bin/tamilmv-fetch --title "Dhurandhar" --quality 1080p
 ```
 
 Download the top 5 listing items, highest cached quality first:
 
 ```bash
-.venv/bin/python -m tamilmvbot.download --top 5
+.venv/bin/tamilmv-fetch --top 5
 ```
 
 Submit a magnet directly to AllDebrid:
@@ -60,7 +60,7 @@ Downloads default to `~/Movies` for the TamilMV download command.
 Run every Sunday at 03:00 and append logs to `~/Downloads/tamilmv-weekly.log`:
 
 ```cron
-0 3 * * 0 cd /Users/nk/Desktop/repos/tamilmv-fetch && /Users/nk/Desktop/repos/tamilmv-fetch/.venv/bin/python -m tamilmvbot.download --top 5 >> /Users/nk/Downloads/tamilmv-weekly.log 2>&1
+0 3 * * 0 cd /Users/nk/Desktop/repos/tamilmv-fetch && /Users/nk/Desktop/repos/tamilmv-fetch/.venv/bin/tamilmv-fetch --top 5 >> /Users/nk/Downloads/tamilmv-weekly.log 2>&1
 ```
 
 ## Tests
