@@ -24,11 +24,13 @@ from .api import AllDebridAPI, AllDebridError
 from .config import Settings, load_settings
 from .core import DownloadItem, classify_link, safe_destination
 from .downloader import download_file
+from .media_refresh import refresh_media_servers
 
 
 Downloader = Callable[..., Path]
 APIFactory = Callable[[Settings], AllDebridAPI]
 MediaRenamer = Callable[[Path, Path, str], Path]
+MediaRefresher = Callable[[Sequence[str], Settings], None]
 Sleep = Callable[[float], None]
 ProgressCallback = Callable[[int, int | None], None]
 
@@ -97,6 +99,7 @@ def run(
     api_factory: APIFactory | None = None,
     downloader: Downloader = download_file,
     media_renamer: MediaRenamer | None = None,
+    media_refresher: MediaRefresher = refresh_media_servers,
     sleep: Sleep = time.sleep,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
@@ -177,6 +180,8 @@ def run(
                 if media_type:
                     destination = renamer(destination, download_dir, media_type)
                 print(f"Downloaded: {destination}", file=out)
+        if args.refresh:
+            media_refresher(args.refresh, active_settings, stdout=out)
         return 0
     except (AllDebridError, TimeoutError, OSError, RuntimeError) as exc:
         print(str(exc), file=err)
@@ -278,6 +283,13 @@ def _parser() -> argparse.ArgumentParser:
         help="Exit immediately if AllDebrid reports the uploaded magnet is not already cached.",
     )
     parser.add_argument("--no-progress", action="store_true", help="Disable the download progress bar.")
+    parser.add_argument(
+        "--refresh",
+        action="append",
+        choices=("plex", "jellyfin"),
+        default=[],
+        help="Refresh a media server library after a successful download. May be passed more than once.",
+    )
     return parser
 
 

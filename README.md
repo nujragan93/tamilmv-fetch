@@ -47,6 +47,12 @@ Download the top 5 listing items, highest cached quality first:
 .venv/bin/tamilmv-fetch --top 5
 ```
 
+Refresh Plex or Jellyfin after successful downloads:
+
+```bash
+.venv/bin/tamilmv-fetch --top 5 --refresh plex --refresh jellyfin
+```
+
 Submit a magnet directly to AllDebrid:
 
 ```bash
@@ -54,6 +60,9 @@ Submit a magnet directly to AllDebrid:
 ```
 
 Downloads default to `~/Movies` for the TamilMV download command.
+
+For `--refresh plex`, set `PLEX_URL`, `PLEX_TOKEN`, and `PLEX_LIBRARY_SECTION_ID`.
+For `--refresh jellyfin`, set `JELLYFIN_URL` and `JELLYFIN_API_KEY`.
 
 ## Weekly Cron
 

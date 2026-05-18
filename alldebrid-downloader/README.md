@@ -35,6 +35,15 @@ Useful options:
 .venv/bin/alldebrid-downloader --download --download-dir ~/Movies --poll-interval 5 --timeout 3600 "magnet:?xt=urn:btih:..."
 ```
 
+Refresh Plex or Jellyfin after a successful download:
+
+```bash
+.venv/bin/alldebrid-downloader --download --refresh plex --refresh jellyfin "magnet:?xt=urn:btih:..."
+```
+
+For `--refresh plex`, set `PLEX_URL`, `PLEX_TOKEN`, and `PLEX_LIBRARY_SECTION_ID`.
+For `--refresh jellyfin`, set `JELLYFIN_URL` and `JELLYFIN_API_KEY`.
+
 When the final download directory is named `Movies`, video files are downloaded to a temporary staging folder and then renamed from filenames that follow `<URL>-<MovieTitle> (Year) <Language><other metadata>`. Movie files are moved as `Title (Year).ext`.
 
 ## Test

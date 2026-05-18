@@ -239,6 +239,8 @@ def _info(stream: TextIO, message: str) -> None:
 
 def _downloader_args(args: argparse.Namespace, magnet_link: str) -> list[str]:
     result = ["--download", "--require-ready"]
+    for server in args.refresh:
+        result.extend(["--refresh", server])
     if args.download_dir:
         result.extend(["--download-dir", args.download_dir])
     if args.poll_interval is not None:
@@ -293,6 +295,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--quality", help="Only try this quality or resolution, for example 4K, 2160p, 1080p, 720p.")
     parser.add_argument("--poll-interval", type=float, help="Seconds between AllDebrid status checks.")
+    parser.add_argument(
+        "--refresh",
+        action="append",
+        choices=("plex", "jellyfin"),
+        default=[],
+        help="Refresh a media server library after each successful download. May be passed more than once.",
+    )
     return parser
 
 

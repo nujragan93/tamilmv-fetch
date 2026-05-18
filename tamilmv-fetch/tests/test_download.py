@@ -119,6 +119,38 @@ def test_main_downloads_only_requested_quality(monkeypatch):
     assert [attempt[-1] for attempt in attempts] == ["magnet:?xt=urn:btih:1080"]
 
 
+def test_main_forwards_media_refresh_options_to_downloader(monkeypatch):
+    rows = [
+        {"title": "Movie 1080p", "quality": "1080p", "magnet_link": "magnet:?xt=urn:btih:1080"},
+    ]
+    attempts: list[list[str]] = []
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
+
+    result = download.main(
+        ["--title", "Movie", "--refresh", "plex", "--refresh", "jellyfin"],
+        downloader=lambda argv: attempts.append(list(argv)) or 0,
+        stdout=StringIO(),
+        stderr=StringIO(),
+    )
+
+    assert result == 0
+    assert attempts == [
+        [
+            "--download",
+            "--require-ready",
+            "--refresh",
+            "plex",
+            "--refresh",
+            "jellyfin",
+            "--download-dir",
+            "~/Movies",
+            "--timeout",
+            "15.0",
+            "magnet:?xt=urn:btih:1080",
+        ]
+    ]
+
+
 def test_main_errors_when_requested_quality_is_missing(monkeypatch):
     rows = [
         {"title": "Movie 4K", "quality": "4K", "magnet_link": "magnet:?xt=urn:btih:4k"},

@@ -96,6 +96,25 @@ def test_run_downloads_all_ready_magnet_files(tmp_path: Path):
     ]
 
 
+def test_run_refreshes_selected_media_servers_after_successful_download(tmp_path: Path):
+    api = FakeAPI([MagnetStatus(123, "Ready", 4, "Uploaded Movie")])
+    refreshed: list[str] = []
+    out = StringIO()
+
+    result = run(
+        ["--download", "--refresh", "plex", "--refresh", "jellyfin", "magnet:?xt=urn:btih:abc"],
+        settings=settings(tmp_path),
+        api_factory=lambda _: api,
+        downloader=lambda url, directory, filename, **kwargs: directory / filename,
+        media_refresher=lambda servers, settings, **kwargs: refreshed.extend(servers),
+        sleep=lambda _: None,
+        stdout=out,
+    )
+
+    assert result == 0
+    assert refreshed == ["plex", "jellyfin"]
+
+
 def test_run_no_progress_does_not_pass_progress_callback(tmp_path: Path):
     api = FakeAPI([MagnetStatus(123, "Ready", 4, "Uploaded Movie")])
     progress_callbacks: list[object] = []
