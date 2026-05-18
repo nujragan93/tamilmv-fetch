@@ -10,7 +10,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TextIO
 
-from . import angel
+from . import scraper
 
 
 Downloader = Callable[[Sequence[str]], int]
@@ -78,7 +78,7 @@ def main(
     if requested_quality:
         _info(err, f"Requested quality: {requested_quality}")
     try:
-        rows = angel.scrape(
+        rows = scraper.scrape(
             base_url=args.url,
             limit=args.top if args.top else args.limit,
             timeout=args.timeout,
@@ -173,11 +173,11 @@ def _candidate_from_row(row: dict[str, object]) -> DownloadCandidate | None:
         return None
 
     title = str(row.get("title") or "")
-    display_name = angel._magnet_display_name(magnet_link)
-    if angel.EXCLUDED_QUALITY_PATTERN.search(title) or angel.EXCLUDED_QUALITY_PATTERN.search(display_name):
+    display_name = scraper._magnet_display_name(magnet_link)
+    if scraper.EXCLUDED_QUALITY_PATTERN.search(title) or scraper.EXCLUDED_QUALITY_PATTERN.search(display_name):
         return None
 
-    quality = str(row.get("quality") or angel._quality_description(display_name or title))
+    quality = str(row.get("quality") or scraper._quality_description(display_name or title))
     return DownloadCandidate(
         title=title,
         quality=quality,
@@ -273,7 +273,7 @@ def _validate_args(args: argparse.Namespace) -> str | None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    default_url = os.getenv("TAMILMV_URL", angel.DEFAULT_URL)
+    default_url = os.getenv("TAMILMV_URL", scraper.DEFAULT_URL)
     parser = argparse.ArgumentParser(description="Find the highest quality cached TamilMV magnet and download it.")
     parser.add_argument("--title", help="Movie title to search for.")
     parser.add_argument(
@@ -283,9 +283,9 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         help="Download the top listing items, highest cached quality first. Defaults to 5 when no value is provided.",
     )
-    parser.add_argument("--url", default=default_url, help=f"Listing URL to scrape. Defaults to {angel.DEFAULT_URL}.")
-    parser.add_argument("--limit", type=int, default=angel.DEFAULT_LIMIT, help="Maximum listing items to inspect.")
-    parser.add_argument("--timeout", type=float, default=angel.DEFAULT_TIMEOUT, help="HTTP and AllDebrid wait timeout.")
+    parser.add_argument("--url", default=default_url, help=f"Listing URL to scrape. Defaults to {scraper.DEFAULT_URL}.")
+    parser.add_argument("--limit", type=int, default=scraper.DEFAULT_LIMIT, help="Maximum listing items to inspect.")
+    parser.add_argument("--timeout", type=float, default=scraper.DEFAULT_TIMEOUT, help="HTTP and AllDebrid wait timeout.")
     parser.add_argument(
         "--download-dir",
         default=DEFAULT_DOWNLOAD_DIR,

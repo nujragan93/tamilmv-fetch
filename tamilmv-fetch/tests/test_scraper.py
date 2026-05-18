@@ -5,7 +5,7 @@ from io import StringIO
 
 import pytest
 
-from tamilmvbot import angel
+from tamilmvbot import scraper
 
 
 LISTING_HTML = """
@@ -73,7 +73,7 @@ class FakeSession:
 
 
 def test_parse_listing_excludes_predvd_and_hq_titles():
-    entries = angel.parse_listing(LISTING_HTML, "https://example.test", limit=15)
+    entries = scraper.parse_listing(LISTING_HTML, "https://example.test", limit=15)
 
     assert entries == [
         {
@@ -100,7 +100,7 @@ def test_parse_listing_excludes_predvd_and_hq_titles():
 
 
 def test_parse_listing_filters_by_title_contains_match_before_limit():
-    entries = angel.parse_listing(LISTING_HTML, "https://example.test", limit=1, title_filter="three")
+    entries = scraper.parse_listing(LISTING_HTML, "https://example.test", limit=1, title_filter="three")
 
     assert entries == [
         {
@@ -115,7 +115,7 @@ def test_parse_listing_filters_by_title_contains_match_before_limit():
 
 
 def test_parse_movie_details_returns_one_result_per_unique_magnet_and_ignores_torrents():
-    details = angel.parse_movie_details(DETAIL_HTML, "Movie One HD")
+    details = scraper.parse_movie_details(DETAIL_HTML, "Movie One HD")
 
     assert details == [
         {
@@ -132,7 +132,7 @@ def test_parse_movie_details_returns_one_result_per_unique_magnet_and_ignores_to
 
 
 def test_parse_movie_details_adds_quality_description_from_title():
-    details = angel.parse_movie_details(DETAIL_HTML, "Movie One 4K 2160p 1080p 720p WEB-DL")
+    details = scraper.parse_movie_details(DETAIL_HTML, "Movie One 4K 2160p 1080p 720p WEB-DL")
 
     assert details[0] == {
         "title": "Movie One 4K 2160p 1080p 720p WEB-DL",
@@ -152,7 +152,7 @@ def test_scrape_skips_failed_or_magnetless_detail_pages(caplog):
         }
     )
 
-    results = angel.scrape("https://example.test", limit=15, timeout=9, session=session)
+    results = scraper.scrape("https://example.test", limit=15, timeout=9, session=session)
 
     assert results == [
         {
@@ -182,7 +182,7 @@ def test_scrape_title_filter_fetches_only_matching_listing_entries():
         }
     )
 
-    results = angel.scrape("https://example.test", limit=15, timeout=9, title_filter="three", session=session)
+    results = scraper.scrape("https://example.test", limit=15, timeout=9, title_filter="three", session=session)
 
     assert results == [
         {
@@ -210,7 +210,7 @@ def test_scrape_title_filter_silently_skips_magnetless_matches(caplog):
         }
     )
 
-    results = angel.scrape("https://example.test", limit=1, timeout=9, title_filter="three", session=session)
+    results = scraper.scrape("https://example.test", limit=1, timeout=9, title_filter="three", session=session)
 
     assert results == []
     assert "no magnet links found" not in caplog.text
@@ -221,7 +221,7 @@ def test_main_writes_magnet_only_json(monkeypatch):
     stderr = StringIO()
 
     monkeypatch.setattr(
-        angel,
+        scraper,
         "scrape",
         lambda url, limit, timeout, title_filter: [
             {
@@ -232,7 +232,7 @@ def test_main_writes_magnet_only_json(monkeypatch):
         ],
     )
 
-    result = angel.main(
+    result = scraper.main(
         ["--url", "https://example.test", "--limit", "1", "--timeout", "3", "--title", "one", "--pretty"],
         stdout=stdout,
         stderr=stderr,

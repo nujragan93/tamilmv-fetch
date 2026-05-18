@@ -35,7 +35,7 @@ def test_main_falls_back_to_lower_quality_when_higher_quality_is_not_cached(monk
         attempts.append(list(argv))
         return 1 if argv[-1].endswith("4k") else 0
 
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     stdout = StringIO()
     stderr = StringIO()
@@ -61,7 +61,7 @@ def test_main_defaults_download_dir_to_movies(monkeypatch):
         {"title": "Movie 1080p", "quality": "1080p", "magnet_link": "magnet:?xt=urn:btih:1080"},
     ]
     attempts: list[list[str]] = []
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     result = download.main(
         ["--title", "Movie"],
@@ -80,7 +80,7 @@ def test_main_writes_info_logs_for_scrape_and_attempts(monkeypatch):
         {"title": "Movie 4K", "quality": "4K", "magnet_link": "magnet:?xt=urn:btih:4k"},
         {"title": "Movie 1080p", "quality": "1080p", "magnet_link": "magnet:?xt=urn:btih:1080"},
     ]
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     stderr = StringIO()
     result = download.main(
@@ -106,7 +106,7 @@ def test_main_downloads_only_requested_quality(monkeypatch):
         {"title": "Movie 720p", "quality": "720p", "magnet_link": "magnet:?xt=urn:btih:720"},
     ]
     attempts: list[list[str]] = []
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     result = download.main(
         ["--title", "Movie", "--quality", "1080p"],
@@ -125,7 +125,7 @@ def test_main_errors_when_requested_quality_is_missing(monkeypatch):
         {"title": "Movie 720p", "quality": "720p", "magnet_link": "magnet:?xt=urn:btih:720"},
     ]
     attempts: list[list[str]] = []
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     stderr = StringIO()
     result = download.main(
@@ -146,7 +146,7 @@ def test_main_errors_when_requested_quality_is_not_cached(monkeypatch):
         {"title": "Movie 720p", "quality": "720p", "magnet_link": "magnet:?xt=urn:btih:720"},
     ]
     attempts: list[list[str]] = []
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     stderr = StringIO()
     result = download.main(
@@ -179,7 +179,7 @@ def test_main_downloads_top_items_highest_available_quality(monkeypatch):
         attempts.append(list(argv))
         return 1 if argv[-1] == "magnet:?xt=urn:btih:one4k" else 0
 
-    monkeypatch.setattr(download.angel, "scrape", fake_scrape)
+    monkeypatch.setattr(download.scraper, "scrape", fake_scrape)
 
     stdout = StringIO()
     stderr = StringIO()
@@ -216,7 +216,7 @@ def test_main_exits_nonzero_when_no_candidate_downloads(monkeypatch):
     rows = [
         {"title": "Movie 4K", "quality": "4K", "magnet_link": "magnet:?xt=urn:btih:4k"},
     ]
-    monkeypatch.setattr(download.angel, "scrape", lambda **kwargs: rows)
+    monkeypatch.setattr(download.scraper, "scrape", lambda **kwargs: rows)
 
     stderr = StringIO()
     result = download.main(

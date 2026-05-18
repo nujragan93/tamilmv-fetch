@@ -13,13 +13,13 @@ python -m pip install -r requirements.txt
 ## Run
 
 ```bash
-python -m tamilmvbot.angel --pretty
+python -m tamilmvbot.scraper --pretty
 ```
 
 Useful options:
 
 ```bash
-python -m tamilmvbot.angel --url https://www.1tamilmv.fi --limit 15 --timeout 15 --title vikram --pretty
+python -m tamilmvbot.scraper --url https://www.1tamilmv.fi --limit 15 --timeout 15 --title vikram --pretty
 ```
 
 To search by title and download the highest quality magnet already cached in AllDebrid:

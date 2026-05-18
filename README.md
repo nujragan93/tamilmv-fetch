@@ -26,7 +26,7 @@ Set `ALLDEBRID_API_KEY` in `.env`.
 Scrape TamilMV magnets as JSON:
 
 ```bash
-.venv/bin/python -m tamilmvbot.angel --pretty
+.venv/bin/python -m tamilmvbot.scraper --pretty
 ```
 
 Download the highest cached quality for a title:
