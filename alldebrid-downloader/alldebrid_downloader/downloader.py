@@ -27,7 +27,7 @@ def download_file(
 
     response = http.get(url, stream=True, timeout=timeout)
     response.raise_for_status()
-    total = _content_length(response.headers.get("content-length"))
+    total = _content_length(response.headers.get("content-length")) or expected_size
     downloaded = 0
 
     try:

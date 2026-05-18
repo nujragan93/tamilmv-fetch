@@ -5,8 +5,20 @@ import re
 import sys
 import time
 from collections.abc import Callable, Sequence
+from contextlib import nullcontext
 from pathlib import Path
 from typing import TextIO
+
+from rich.console import Console
+from rich.progress import (
+    BarColumn,
+    DownloadColumn,
+    Progress,
+    TaskProgressColumn,
+    TextColumn,
+    TimeRemainingColumn,
+)
+from rich.table import Column
 
 from .api import AllDebridAPI, AllDebridError
 from .config import Settings, load_settings
@@ -18,6 +30,7 @@ Downloader = Callable[..., Path]
 APIFactory = Callable[[Settings], AllDebridAPI]
 MediaRenamer = Callable[[Path, Path, str], Path]
 Sleep = Callable[[float], None]
+ProgressCallback = Callable[[int, int | None], None]
 
 VIDEO_EXTENSIONS = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".wmv"}
 STAGING_DIRECTORY = ".alldebrid-staging"
@@ -40,6 +53,41 @@ class FilenamePatternRenamer:
         destination = safe_destination(target_dir, f"{title} ({year}){source.suffix}")
         source.replace(destination)
         return destination
+
+
+class DownloadProgress:
+    def __init__(self, stdout: TextIO) -> None:
+        console = Console(file=stdout, force_terminal=True)
+        self._progress = Progress(
+            TextColumn(
+                "{task.description}",
+                table_column=Column(width=28, overflow="ellipsis", no_wrap=True),
+            ),
+            BarColumn(bar_width=None, table_column=Column(ratio=1)),
+            TaskProgressColumn(),
+            DownloadColumn(),
+            TimeRemainingColumn(),
+            console=console,
+            transient=False,
+        )
+
+    def __enter__(self) -> DownloadProgress:
+        self._progress.__enter__()
+        return self
+
+    def __exit__(self, exc_type, exc, traceback) -> None:
+        self._progress.__exit__(exc_type, exc, traceback)
+
+    def callback_for(self, filename: str, total: int | None) -> ProgressCallback:
+        task_id = self._progress.add_task(filename, total=total)
+
+        def update(downloaded: int, reported_total: int | None) -> None:
+            if reported_total is not None:
+                self._progress.update(task_id, completed=downloaded, total=reported_total)
+            else:
+                self._progress.update(task_id, completed=downloaded)
+
+        return update
 
 
 def run(
@@ -107,25 +155,28 @@ def run(
             return 0
 
         files = api.magnet_files(uploaded.id)
-        for file in files:
-            item = _unlock_magnet_file(
-                api,
-                file,
-                poll_interval=poll_interval,
-                sleep=sleep,
-            )
-            media_type = _rename_media_type(download_dir, item.filename)
-            target_dir = download_dir / STAGING_DIRECTORY if media_type else download_dir
-            destination = downloader(
-                item.url,
-                target_dir,
-                item.filename,
-                timeout=active_settings.request_timeout_seconds,
-                expected_size=item.size,
-            )
-            if media_type:
-                destination = renamer(destination, download_dir, media_type)
-            print(f"Downloaded: {destination}", file=out)
+        progress_context = nullcontext(None) if args.no_progress else DownloadProgress(out)
+        with progress_context as progress:
+            for file in files:
+                item = _unlock_magnet_file(
+                    api,
+                    file,
+                    poll_interval=poll_interval,
+                    sleep=sleep,
+                )
+                media_type = _rename_media_type(download_dir, item.filename)
+                target_dir = download_dir / STAGING_DIRECTORY if media_type else download_dir
+                destination = downloader(
+                    item.url,
+                    target_dir,
+                    item.filename,
+                    timeout=active_settings.request_timeout_seconds,
+                    progress=progress.callback_for(item.filename, item.size) if progress else None,
+                    expected_size=item.size,
+                )
+                if media_type:
+                    destination = renamer(destination, download_dir, media_type)
+                print(f"Downloaded: {destination}", file=out)
         return 0
     except (AllDebridError, TimeoutError, OSError, RuntimeError) as exc:
         print(str(exc), file=err)
@@ -226,6 +277,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Exit immediately if AllDebrid reports the uploaded magnet is not already cached.",
     )
+    parser.add_argument("--no-progress", action="store_true", help="Disable the download progress bar.")
     return parser
 
 

@@ -7,7 +7,7 @@ import pytest
 
 from alldebrid_downloader.api import DirectUnlock, MagnetFile, MagnetStatus, UploadedMagnet
 from alldebrid_downloader.config import Settings
-from alldebrid_downloader.cli import FilenamePatternRenamer, run
+from alldebrid_downloader.cli import DownloadProgress, FilenamePatternRenamer, run
 
 
 class FakeAPI:
@@ -75,14 +75,14 @@ def test_run_uploads_magnet_and_exits_when_ready_without_download(tmp_path: Path
 
 def test_run_downloads_all_ready_magnet_files(tmp_path: Path):
     api = FakeAPI([MagnetStatus(123, "Ready", 4, "Uploaded Movie")])
-    downloaded: list[tuple[str, Path, str, int | None]] = []
+    downloaded: list[tuple[str, Path, str, int | None, bool]] = []
 
     result = run(
         ["--download", "magnet:?xt=urn:btih:abc"],
         settings=settings(tmp_path),
         api_factory=lambda _: api,
         downloader=lambda url, directory, filename, **kwargs: downloaded.append(
-            (url, directory, filename, kwargs.get("expected_size"))
+            (url, directory, filename, kwargs.get("expected_size"), callable(kwargs.get("progress")))
         ) or directory / filename,
         sleep=lambda _: None,
     )
@@ -91,9 +91,53 @@ def test_run_downloads_all_ready_magnet_files(tmp_path: Path):
     assert api.downloaded_files_requested == [123]
     assert api.unlocked_links == ["https://example.test/youth", "https://example.test/sample"]
     assert downloaded == [
-        ("https://download.example.test/youth", tmp_path, "Youth.2026.1080p.WEB-DL.mkv", 100),
-        ("https://download.example.test/sample", tmp_path, "sample.txt", 10),
+        ("https://download.example.test/youth", tmp_path, "Youth.2026.1080p.WEB-DL.mkv", 100, True),
+        ("https://download.example.test/sample", tmp_path, "sample.txt", 10, True),
     ]
+
+
+def test_run_no_progress_does_not_pass_progress_callback(tmp_path: Path):
+    api = FakeAPI([MagnetStatus(123, "Ready", 4, "Uploaded Movie")])
+    progress_callbacks: list[object] = []
+
+    def record_download(url, directory, filename, **kwargs):
+        progress_callbacks.append(kwargs.get("progress"))
+        return directory / filename
+
+    result = run(
+        ["--download", "--no-progress", "magnet:?xt=urn:btih:abc"],
+        settings=settings(tmp_path),
+        api_factory=lambda _: api,
+        downloader=record_download,
+        sleep=lambda _: None,
+    )
+
+    assert result == 0
+    assert progress_callbacks == [None, None]
+
+
+def test_download_progress_renders_to_non_tty_stdout():
+    out = StringIO()
+
+    with DownloadProgress(out) as progress:
+        callback = progress.callback_for("file.txt", 100)
+        callback(50, 100)
+
+    assert "50%" in out.getvalue()
+
+
+def test_download_progress_keeps_percent_visible_for_long_filenames():
+    out = StringIO()
+    filename = (
+        "www.1TamilMV.gratis - Kaalidas 2 (2026) Tamil TRUE WEB-DL - 1080p - "
+        "AVC - (DD+5.1 - 640Kbps & AAC) - 6.7GB - ESub.mkv"
+    )
+
+    with DownloadProgress(out) as progress:
+        callback = progress.callback_for(filename, 100)
+        callback(50, 100)
+
+    assert "50%" in out.getvalue()
 
 
 def test_run_require_ready_exits_before_polling_uncached_magnet(tmp_path: Path):

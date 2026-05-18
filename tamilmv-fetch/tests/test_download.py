@@ -230,11 +230,36 @@ def test_main_exits_nonzero_when_no_candidate_downloads(monkeypatch):
     assert "No cached magnet downloaded" in stderr.getvalue()
 
 
-def test_alldebrid_runner_returns_failure_when_downloader_command_is_missing(monkeypatch):
-    def missing_command(argv, check):
-        raise FileNotFoundError("alldebrid-downloader")
+def test_alldebrid_runner_uses_current_python_module_by_default(monkeypatch):
+    calls: list[list[str]] = []
+
+    class Completed:
+        returncode = 0
+
+    def run_command(argv, check):
+        calls.append(list(argv))
+        return Completed()
 
     monkeypatch.delenv("ALLDEBRID_DOWNLOADER_CMD", raising=False)
+    monkeypatch.setattr(download.subprocess, "run", run_command)
+
+    assert download._run_alldebrid_downloader(["--download", "magnet:?xt=urn:btih:abc"]) == 0
+    assert calls == [
+        [
+            download.sys.executable,
+            "-m",
+            "alldebrid_downloader.cli",
+            "--download",
+            "magnet:?xt=urn:btih:abc",
+        ]
+    ]
+
+
+def test_alldebrid_runner_returns_failure_when_downloader_command_is_missing(monkeypatch):
+    def missing_command(argv, check):
+        raise FileNotFoundError("custom-downloader")
+
+    monkeypatch.setenv("ALLDEBRID_DOWNLOADER_CMD", "custom-downloader")
     monkeypatch.setattr(download.subprocess, "run", missing_command)
 
     assert download._run_alldebrid_downloader(["--download", "magnet:?xt=urn:btih:abc"]) == 1

@@ -254,7 +254,7 @@ def _run_alldebrid_downloader(args: Sequence[str]) -> int:
     if command:
         base_command = shlex.split(command)
     else:
-        base_command = ["alldebrid-downloader"]
+        base_command = [sys.executable, "-m", "alldebrid_downloader.cli"]
     try:
         completed = subprocess.run([*base_command, *args], check=False)
     except FileNotFoundError:
