@@ -54,6 +54,8 @@ Tests use `pytest`. Add tests under the package-local `tests/` directory and nam
 
 Recent commits use short imperative summaries, for example `Add tamilmv-fetch command`. Keep commits focused and describe the user-visible change or technical fix. Pull requests should include a concise description, commands run, relevant output or screenshots for CLI behavior, linked issues when applicable, and notes about any configuration or secret requirements.
 
+Before each commit, run `pylint`.
+
 ## Security & Configuration Tips
 
 Copy `.env.example` to `.env` and set `ALLDEBRID_API_KEY` locally. Never commit real API keys, magnet links containing private data, downloaded media, logs with secrets, or generated virtual environments. Use `ALLDEBRID_DOWNLOADER_CMD` only when the downloader executable is not named `alldebrid-downloader`.
